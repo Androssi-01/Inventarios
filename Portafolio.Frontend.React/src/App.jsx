@@ -11,7 +11,8 @@ function App() {
 
   const handleLogout = () => {
     localStorage.removeItem('accessToken');
-    window.location.reload();
+    localStorage.removeItem('rol');
+    window.location.href = '/';
   };
   if (!token) {
     return <Login />;

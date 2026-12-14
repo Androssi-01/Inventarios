@@ -1,0 +1,1 @@
+export const esAdmin = () => localStorage.getItem('rol') === 'Admin';

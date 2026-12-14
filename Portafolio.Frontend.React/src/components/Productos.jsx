@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import axiosClient from '../api/axiosClient';
 import ProductoForm from './ProductoForm';
+import { esAdmin } from '../utils/auth';
 
 export default function Productos() {
     const [productos, setProductos] = useState(null);
@@ -26,9 +27,14 @@ export default function Productos() {
 
 
     const handleEliminar = async (id) => {
-        if (window.confirm("¿Estás seguro de eliminar este producto?")) {
+        if (!window.confirm("¿Estás seguro de eliminar este producto?")) return;
+        try {
             await axiosClient.delete(`/productos/${id}`);
-            cargarProductos();
+            cargarClientes();
+        } catch (err) {
+            alert(err.response?.status === 403
+                ? 'No tienes permisos para realizar esta acción.'
+                : 'No se pudo eliminar el registro.');
         }
     };
 
@@ -38,12 +44,17 @@ export default function Productos() {
         <div className="container mt-5">
             <h2 className="mb-4 text-dark fw-bold">Gestión de Productos</h2>
 
-            <ProductoForm
+            {esAdmin() && <ProductoForm
                 key={productoEditando ? productoEditando.id : 'nuevo'}
                 onProductoCreado={cargarProductos}
                 productoEditando={productoEditando}
                 onCancelarEdicion={() => setProductoEditando(null)}
-            />
+            />}
+            {!esAdmin() && (
+                <div className="alert alert-info py-2">
+                    Cuenta de demostración: solo lectura.
+                </div>
+            )}
 
             {!productos ? (
                 <div className="alert alert-info">Cargando productos...</div>
@@ -81,12 +92,17 @@ export default function Productos() {
                                                 {new Date(prod.fechaCreacion).toLocaleDateString()}
                                             </td>
                                             <td className="text-center">
-                                                <button className="btn btn-sm btn-outline-primary me-2" onClick={() => setProductoEditando(prod)}>
-                                                    ✏️ Editar
-                                                </button>
-                                                <button className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(prod.id)}>
-                                                    🗑️ Eliminar
-                                                </button>
+
+                                                {esAdmin() && (
+                                                    <>
+                                                        <button className="btn btn-sm btn-outline-primary me-2" onClick={() => setProductoEditando(prod)}>
+                                                            ✏️ Editar
+                                                        </button>
+                                                        <button className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(prod.id)}>
+                                                            🗑️ Eliminar
+                                                        </button>
+                                                    </>)
+                                                }
                                             </td>
                                         </tr>
                                     ))}

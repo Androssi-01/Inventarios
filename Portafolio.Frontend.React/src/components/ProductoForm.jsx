@@ -71,11 +71,12 @@ export default function ProductoForm({ onProductoCreado, productoEditando, onCan
             if (onCancelarEdicion) onCancelarEdicion();
 
         } catch (err) {
-            if (err.response && err.response.data && err.response.data.errors) {
-                const mensajes = Object.values(err.response.data.errors).flat().join(', ');
-                setError(mensajes);
+            if (err.response?.status === 403) {
+                setError('No tienes permisos para realizar esta acción.');
+            } else if (err.response) {
+                setError(err.response.data?.detail ?? 'No se pudo completar la operación.');
             } else {
-                setError('Error al guardar el producto.');
+                setError('Error de conexión con el servidor.');
             }
         }
     };

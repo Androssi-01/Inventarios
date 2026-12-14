@@ -47,7 +47,6 @@ builder.Services.AddOpenApi(options =>
 
     options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
-        // 1. Definimos el esquema de seguridad (el candado)
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
 
@@ -59,16 +58,11 @@ builder.Services.AddOpenApi(options =>
             Description = "Ingresa el token JWT obtenido del login."
         };
 
-        // 2. Aplicamos el requisito usando la nueva API de .NET 10
-        // OpenApiSecurityRequirement ahora hereda de Dictionary<OpenApiSecuritySchemeReference, List<string>>
         var securityRequirement = new OpenApiSecurityRequirement
         {
             [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
         };
 
-        // La seguridad a nivel de documento se aplica a todas las operaciones
-        // En .NET 10 ya no existe document.SecurityRequirements, se usa el diccionario de Components o se aplica por operación.
-        // Para el documento completo, lo correcto es usar el transformer para añadirlo a cada operación:
         if (document.Paths != null)
         {
             foreach (var path in document.Paths.Values)

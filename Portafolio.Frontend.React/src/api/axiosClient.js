@@ -10,6 +10,7 @@ const axiosClient = axios.create({
 axiosClient.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('accessToken');
+
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
@@ -27,7 +28,9 @@ axiosClient.interceptors.response.use(
         const esLogin = error.config?.url?.includes('/auth/login');
         if (error.response?.status === 401 && !esLogin) {
             localStorage.removeItem('accessToken');
-            window.location.reload();
+            localStorage.removeItem('rol');
+            window.location.href = '/';
+
         }
         return Promise.reject(error);
     }

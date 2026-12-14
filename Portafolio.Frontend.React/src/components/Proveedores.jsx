@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axiosClient from '../api/axiosClient';
 import ProveedorForm from "./ProveedorForm";
+import { esAdmin } from '../utils/auth';
 
 export default function Proveedores() {
     const [proveedores, setProveedores] = useState(null);
@@ -24,11 +25,15 @@ export default function Proveedores() {
         cargarProveedores();
     }, [pagina]);
 
-
     const handleEliminar = async (id) => {
-        if (window.confirm("¿Estás seguro de eliminar este proveedor?")) {
+        if (!window.confirm("¿Estás seguro de eliminar este proveedor?")) return;
+        try {
             await axiosClient.delete(`/proveedores/${id}`);
-            cargarProveedores();
+            cargarClientes();
+        } catch (err) {
+            alert(err.response?.status === 403
+                ? 'No tienes permisos para realizar esta acción.'
+                : 'No se pudo eliminar el registro.');
         }
     };
 
@@ -38,12 +43,17 @@ export default function Proveedores() {
         <div className="container mt-5">
             <h2 className="mb-4 text-dark fw-bold">Gestión de Proveedores</h2>
 
-            <ProveedorForm
+            {esAdmin() && <ProveedorForm
                 key={proveedorEditando ? proveedorEditando.id : 'nuevo'}
                 onProveedorCreado={cargarProveedores}
                 proveedorEditando={proveedorEditando}
                 onCancelarEdicion={() => setProveedorEditando(null)}
-            />
+            />}
+            {!esAdmin() && (
+                <div className="alert alert-info py-2">
+                    Cuenta de demostración: solo lectura.
+                </div>
+            )}
 
             {!proveedores ? (
                 <div className="alert alert-info">Cargando proveedores...</div>
@@ -81,12 +91,18 @@ export default function Proveedores() {
                                                 {new Date(prov.fechaAlta).toLocaleDateString()}
                                             </td>
                                             <td className="text-center">
-                                                <button className="btn btn-sm btn-outline-primary me-2" onClick={() => setProveedorEditando(prov)}>
-                                                    ✏️ Editar
-                                                </button>
-                                                <button className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(prov.id)}>
-                                                    🗑️ Eliminar
-                                                </button>
+
+                                                {esAdmin() && (
+                                                    <>
+                                                        <button className="btn btn-sm btn-outline-primary me-2" onClick={() => setProveedorEditando(prov)}>
+                                                            ✏️ Editar
+                                                        </button>
+                                                        <button className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(prov.id)}>
+                                                            🗑️ Eliminar
+                                                        </button>
+
+                                                    </>)
+                                                }
                                             </td>
                                         </tr>
                                     ))}

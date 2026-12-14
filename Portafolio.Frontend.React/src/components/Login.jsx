@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axiosClient from '../api/axiosClient';
 
+
 const DEMO = { email: 'demo@portafolio.com', password: 'Demo123!' };
 
 export default function Login() {
@@ -8,7 +9,6 @@ export default function Login() {
     const [password, setPassword] = useState('');
     const [error, setError] = useState(null);
     const [cargando, setCargando] = useState(false);
-    const DEMO = { email: 'demo@portafolio.com', password: 'Demo123!' };
 
 
     const handleLogin = async (e) => {
@@ -20,7 +20,7 @@ export default function Login() {
 
             const response = await axiosClient.post('/auth/login', { email, password });
             localStorage.setItem('accessToken', response.data.token);
-
+            localStorage.setItem('rol', response.data.rol);
             // Recargamos la página para que App.jsx detecte que ya hay sesión
             window.location.reload();
         } catch (err) {

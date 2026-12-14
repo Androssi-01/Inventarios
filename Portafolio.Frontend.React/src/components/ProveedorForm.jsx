@@ -16,9 +16,9 @@ export default function ProveedorForm({ onProveedorCreado, proveedorEditando, on
         if (proveedorEditando) {
             setFormData({
                 nombreEmpresa: proveedorEditando.nombreEmpresa,
-                contacto: proveedorEditando.contacto,
-                email: proveedorEditando.email,
-                telefono: proveedorEditando.telefono,
+                contacto: proveedorEditando.contacto || '',
+                email: proveedorEditando.email || '',
+                telefono: proveedorEditando.telefono || '',
                 activo: proveedorEditando.activo
 
             });
@@ -64,11 +64,12 @@ export default function ProveedorForm({ onProveedorCreado, proveedorEditando, on
             if (onCancelarEdicion) onCancelarEdicion();
 
         } catch (err) {
-            if (err.response && err.response.data && err.response.data.errors) {
-                const mensajes = Object.values(err.response.data.errors).flat().join(', ');
-                setError(mensajes);
+            if (err.response?.status === 403) {
+                setError('No tienes permisos para realizar esta acción.');
+            } else if (err.response) {
+                setError(err.response.data?.detail ?? 'No se pudo completar la operación.');
             } else {
-                setError('Error al guardar el proveedor.');
+                setError('Error de conexión con el servidor.');
             }
         }
     };
@@ -90,15 +91,15 @@ export default function ProveedorForm({ onProveedorCreado, proveedorEditando, on
                         </div>
                         <div className="col-md-6 mb-3">
                             <label className="form-label fw-semibold">Contacto</label>
-                            <input type="text" name="contacto" className="form-control shadow-sm" value={formData.contacto} onChange={handleChange} required />
+                            <input type="text" name="contacto" className="form-control shadow-sm" value={formData.contacto} onChange={handleChange} />
                         </div>
                         <div className="col-md-6 mb-3">
                             <label className="form-label fw-semibold">Email</label>
-                            <input type="email" name="email" className="form-control shadow-sm" value={formData.email} onChange={handleChange} required />
+                            <input type="email" name="email" className="form-control shadow-sm" value={formData.email} onChange={handleChange} />
                         </div>
                         <div className="col-md-6 mb-3">
                             <label className="form-label fw-semibold">Teléfono</label>
-                            <input type="text" name="telefono" className="form-control shadow-sm" value={formData.telefono} onChange={handleChange} required />
+                            <input type="text" name="telefono" className="form-control shadow-sm" value={formData.telefono} onChange={handleChange} />
                         </div>
                     </div>
 

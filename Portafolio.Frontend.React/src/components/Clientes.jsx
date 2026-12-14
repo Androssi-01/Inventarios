@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axiosClient from '../api/axiosClient';
 import ClienteForm from "./ClienteForm";
+import { esAdmin } from '../utils/auth';
 
 export default function Clientes() {
     const [clientes, setClientes] = useState(null);
@@ -28,9 +29,14 @@ export default function Clientes() {
 
 
     const handleEliminar = async (id) => {
-        if (window.confirm("¿Estás seguro de eliminar este cliente?")) {
+        if (!window.confirm("¿Estás seguro de eliminar este cliente?")) return;
+        try {
             await axiosClient.delete(`/clientes/${id}`);
             cargarClientes();
+        } catch (err) {
+            alert(err.response?.status === 403
+                ? 'No tienes permisos para realizar esta acción.'
+                : 'No se pudo eliminar el registro.');
         }
     };
 
@@ -40,12 +46,18 @@ export default function Clientes() {
         <div className="container mt-5">
             <h2 className="mb-4 text-dark fw-bold">Gestión de Clientes</h2>
 
-            <ClienteForm
+            {esAdmin() && <ClienteForm
                 key={clienteEditando ? clienteEditando.id : 'nuevo'}
                 onClienteCreado={cargarClientes}
                 clienteEditando={clienteEditando}
                 onCancelarEdicion={() => setClienteEditando(null)}
-            />
+            />}
+
+            {!esAdmin() && (
+                <div className="alert alert-info py-2">
+                    Cuenta de demostración: solo lectura.
+                </div>
+            )}
 
             {!clientes ? (
                 <div className="alert alert-info">Cargando clientes...</div>
@@ -76,13 +88,17 @@ export default function Clientes() {
                                                     {cliente.activo ? 'Activo' : 'Inactivo'}
                                                 </span>
                                             </td>
+
                                             <td className="text-center">
-                                                <button className="btn btn-sm btn-outline-primary me-2" onClick={() => setClienteEditando(cliente)}>
-                                                    ✏️ Editar
-                                                </button>
-                                                <button className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(cliente.id)}>
-                                                    🗑️ Eliminar
-                                                </button>
+                                                {esAdmin() && (
+                                                    <>
+                                                        <button className="btn btn-sm btn-outline-primary me-2" onClick={() => setClienteEditando(cliente)}>
+                                                            ✏️ Editar
+                                                        </button>
+                                                        <button className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(cliente.id)}>
+                                                            🗑️ Eliminar
+                                                        </button>
+                                                    </>)}
                                             </td>
                                         </tr>
                                     ))}
@@ -113,7 +129,8 @@ export default function Clientes() {
                         </div>
                     </div>
                 </>
-            )}
-        </div>
+            )
+            }
+        </div >
     );
 }
