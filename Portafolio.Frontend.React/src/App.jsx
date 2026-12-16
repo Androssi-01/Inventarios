@@ -1,20 +1,23 @@
-import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import Clientes from './components/Clientes';
 import Productos from './components/Productos';
 import Proveedores from './components/Proveedores';
 import Login from './components/Login';
 import ApiDocs from './components/ApiDocs';
+import { haySesionValida } from './utils/auth';
 import './App.css';
 
 function App() {
-  const token = localStorage.getItem('accessToken');
-
   const handleLogout = () => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('rol');
     window.location.href = '/';
   };
-  if (!token) {
+
+  if (!haySesionValida()) {
+    // Limpia restos de una sesión vencida o corrupta
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('rol');
     return <Login />;
   }
   return (
@@ -40,6 +43,7 @@ function App() {
         <Route path="/productos" element={<Productos />} />
         <Route path="/proveedores" element={<Proveedores />} />
         <Route path="/api-docs" element={<ApiDocs />} />
+        <Route path="*" element={<Clientes />} />
       </Routes>
     </BrowserRouter>
   );

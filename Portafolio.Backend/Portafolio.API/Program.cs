@@ -176,3 +176,5 @@ app.MapProveedoresEndpoints();
 app.MapProductosProveedoresEndpoints();
 
 app.Run();
+
+public partial class Program { }

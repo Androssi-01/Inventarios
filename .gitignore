@@ -16,6 +16,11 @@ dist/
 .DS_Store
 Thumbs.db
 
+# ===== Testing (API) =====
+
+TestResults/
+logs.txt
+
 # ===== Visual Studio Code =====
 .vscode/
 
