@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import axiosClient from '../api/axiosClient';
+import { mensajeError } from '../utils/errores';
 
 export default function ProductoForm({ onProductoCreado, productoEditando, onCancelarEdicion }) {
     const [formData, setFormData] = useState({
@@ -71,13 +72,7 @@ export default function ProductoForm({ onProductoCreado, productoEditando, onCan
             if (onCancelarEdicion) onCancelarEdicion();
 
         } catch (err) {
-            if (err.response?.status === 403) {
-                setError('No tienes permisos para realizar esta acción.');
-            } else if (err.response) {
-                setError(err.response.data?.detail ?? 'No se pudo completar la operación.');
-            } else {
-                setError('Error de conexión con el servidor.');
-            }
+            setError(mensajeError(err));
         }
     };
 

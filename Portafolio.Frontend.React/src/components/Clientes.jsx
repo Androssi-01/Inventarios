@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axiosClient from '../api/axiosClient';
 import ClienteForm from "./ClienteForm";
 import { esAdmin } from '../utils/auth';
+import { mensajeError } from '../utils/errores';
 
 export default function Clientes() {
     const [clientes, setClientes] = useState(null);
@@ -10,17 +11,18 @@ export default function Clientes() {
 
     const [pagina, setPagina] = useState(1);
     const [totalPaginas, setTotalPaginas] = useState(1);
+    const [errorAccion, setErrorAccion] = useState(null);
 
 
 
     const cargarClientes = () => {
-
+        setError(null);
         axiosClient.get(`/clientes?Pagina=${pagina}&Tamano=5`)
             .then(response => {
                 setClientes(response.data);
                 setTotalPaginas(response.data.totalPaginas);
             })
-            .catch(err => setError('Error al cargar los clientes'));
+            .catch(err => setError(mensajeError(err, 'Error al cargar los clientes')));
     };
 
     useEffect(() => {
@@ -30,21 +32,37 @@ export default function Clientes() {
 
     const handleEliminar = async (id) => {
         if (!window.confirm("¿Estás seguro de eliminar este cliente?")) return;
+        setErrorAccion(null);
         try {
             await axiosClient.delete(`/clientes/${id}`);
-            cargarClientes();
+            if (clientes.items.length === 1 && pagina > 1) setPagina(pagina - 1); // el useEffect recarga
+            else cargarClientes();
         } catch (err) {
-            alert(err.response?.status === 403
-                ? 'No tienes permisos para realizar esta acción.'
-                : 'No se pudo eliminar el registro.');
+            setErrorAccion(mensajeError(err, 'No se pudo eliminar el registro.'));
         }
     };
 
-    if (error) return <div className="alert alert-danger">{error}</div>;
+    if (error) return (
+        <div className="container mt-5">
+            <div className="alert alert-danger d-flex align-items-center">
+                <span>{error}</span>
+                <button className="btn btn-sm btn-outline-danger ms-auto" onClick={cargarClientes}>
+                    Reintentar
+                </button>
+            </div>
+        </div>
+    );
 
     return (
         <div className="container mt-5">
             <h2 className="mb-4 text-dark fw-bold">Gestión de Clientes</h2>
+
+            {errorAccion && (
+                <div className="alert alert-danger alert-dismissible py-2">
+                    {errorAccion}
+                    <button type="button" className="btn-close" onClick={() => setErrorAccion(null)} />
+                </div>
+            )}
 
             {esAdmin() && <ClienteForm
                 key={clienteEditando ? clienteEditando.id : 'nuevo'}
@@ -73,7 +91,10 @@ export default function Clientes() {
                                         <th>Email</th>
                                         <th>Teléfono</th>
                                         <th>Estado</th>
-                                        <th className="text-center">Acciones</th>
+                                        {esAdmin() && (
+                                            <>
+                                                <th className="text-center">Acciones</th>
+                                            </>)}
                                     </tr>
                                 </thead>
                                 <tbody className="align-middle">
@@ -88,18 +109,19 @@ export default function Clientes() {
                                                     {cliente.activo ? 'Activo' : 'Inactivo'}
                                                 </span>
                                             </td>
+                                            {esAdmin() && (
+                                                <>
+                                                    <td className="text-center">
 
-                                            <td className="text-center">
-                                                {esAdmin() && (
-                                                    <>
                                                         <button className="btn btn-sm btn-outline-primary me-2" onClick={() => setClienteEditando(cliente)}>
                                                             ✏️ Editar
                                                         </button>
                                                         <button className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(cliente.id)}>
                                                             🗑️ Eliminar
                                                         </button>
-                                                    </>)}
-                                            </td>
+
+                                                    </td>
+                                                </>)}
                                         </tr>
                                     ))}
                                 </tbody>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axiosClient from '../api/axiosClient';
 import ProductoForm from './ProductoForm';
 import { esAdmin } from '../utils/auth';
+import { mensajeError } from '../utils/errores';
 
 export default function Productos() {
     const [productos, setProductos] = useState(null);
@@ -11,14 +12,17 @@ export default function Productos() {
     const [pagina, setPagina] = useState(1);
     const [totalPaginas, setTotalPaginas] = useState(1);
 
-    const cargarProductos = () => {
 
+    const [errorAccion, setErrorAccion] = useState(null);
+
+    const cargarProductos = () => {
+        setError(null);
         axiosClient.get(`/productos?Pagina=${pagina}&Tamano=5`)
             .then(response => {
                 setProductos(response.data);
                 setTotalPaginas(response.data.totalPaginas);
             })
-            .catch(err => setError('Error al cargar los productos'));
+            .catch(err => setError(mensajeError(err, 'Error al cargar los productos')));
     };
 
     useEffect(() => {
@@ -28,21 +32,37 @@ export default function Productos() {
 
     const handleEliminar = async (id) => {
         if (!window.confirm("¿Estás seguro de eliminar este producto?")) return;
+        setErrorAccion(null);
         try {
             await axiosClient.delete(`/productos/${id}`);
-            cargarClientes();
+            if (productos.items.length === 1 && pagina > 1) setPagina(pagina - 1); // el useEffect recarga
+            else cargarProductos();
         } catch (err) {
-            alert(err.response?.status === 403
-                ? 'No tienes permisos para realizar esta acción.'
-                : 'No se pudo eliminar el registro.');
+            setErrorAccion(mensajeError(err, 'No se pudo eliminar el registro.'));
         }
     };
 
-    if (error) return <div className="alert alert-danger">{error}</div>;
+    if (error) return (
+        <div className="container mt-5">
+            <div className="alert alert-danger d-flex align-items-center">
+                <span>{error}</span>
+                <button className="btn btn-sm btn-outline-danger ms-auto" onClick={cargarProductos}>
+                    Reintentar
+                </button>
+            </div>
+        </div>
+    );
 
     return (
         <div className="container mt-5">
             <h2 className="mb-4 text-dark fw-bold">Gestión de Productos</h2>
+
+            {errorAccion && (
+                <div className="alert alert-danger alert-dismissible py-2">
+                    {errorAccion}
+                    <button type="button" className="btn-close" onClick={() => setErrorAccion(null)} />
+                </div>
+            )}
 
             {esAdmin() && <ProductoForm
                 key={productoEditando ? productoEditando.id : 'nuevo'}
@@ -72,7 +92,10 @@ export default function Productos() {
                                         <th>Descripcion</th>
                                         <th>Estado</th>
                                         <th>Fecha de Creación</th>
-                                        <th className="text-center">Acciones</th>
+                                        {esAdmin() && (
+                                            <>
+                                                <th className="text-center">Acciones</th>
+                                            </>)}
                                     </tr>
                                 </thead>
                                 <tbody className="align-middle">
@@ -89,21 +112,20 @@ export default function Productos() {
                                                 </span>
                                             </td>
                                             <td>
-                                                {new Date(prod.fechaCreacion).toLocaleDateString()}
+                                                {new Date(prod.fechaCreacion).toLocaleDateString('es-MX')}
                                             </td>
-                                            <td className="text-center">
-
-                                                {esAdmin() && (
-                                                    <>
+                                            {esAdmin() && (
+                                                <>
+                                                    <td className="text-center">
                                                         <button className="btn btn-sm btn-outline-primary me-2" onClick={() => setProductoEditando(prod)}>
                                                             ✏️ Editar
                                                         </button>
                                                         <button className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(prod.id)}>
                                                             🗑️ Eliminar
                                                         </button>
-                                                    </>)
-                                                }
-                                            </td>
+                                                    </td>
+                                                </>)
+                                            }
                                         </tr>
                                     ))}
                                 </tbody>

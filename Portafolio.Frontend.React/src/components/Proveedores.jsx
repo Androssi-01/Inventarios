@@ -2,23 +2,25 @@ import { useEffect, useState } from "react";
 import axiosClient from '../api/axiosClient';
 import ProveedorForm from "./ProveedorForm";
 import { esAdmin } from '../utils/auth';
+import { mensajeError } from '../utils/errores';
 
 export default function Proveedores() {
     const [proveedores, setProveedores] = useState(null);
     const [error, setError] = useState(null);
     const [proveedorEditando, setProveedorEditando] = useState(null);
 
-
+    const [errorAccion, setErrorAccion] = useState(null);
     const [pagina, setPagina] = useState(1);
     const [totalPaginas, setTotalPaginas] = useState(1);
-    const cargarProveedores = () => {
 
+    const cargarProveedores = () => {
+        setError(null);
         axiosClient.get(`/proveedores?Pagina=${pagina}&Tamano=5`)
             .then(response => {
                 setProveedores(response.data);
                 setTotalPaginas(response.data.totalPaginas);
             })
-            .catch(err => setError('Error al cargar los proveedores'));
+            .catch(err => setError(mensajeError(err, 'Error al cargar los proveedores')));
     };
 
     useEffect(() => {
@@ -27,21 +29,37 @@ export default function Proveedores() {
 
     const handleEliminar = async (id) => {
         if (!window.confirm("¿Estás seguro de eliminar este proveedor?")) return;
+        setErrorAccion(null);
         try {
             await axiosClient.delete(`/proveedores/${id}`);
-            cargarClientes();
+            if (proveedores.items.length === 1 && pagina > 1) setPagina(pagina - 1); // el useEffect recarga
+            else cargarProveedores();
         } catch (err) {
-            alert(err.response?.status === 403
-                ? 'No tienes permisos para realizar esta acción.'
-                : 'No se pudo eliminar el registro.');
+            setErrorAccion(mensajeError(err, 'No se pudo eliminar el registro.'));
         }
     };
 
-    if (error) return <div className="alert alert-danger">{error}</div>;
+    if (error) return (
+        <div className="container mt-5">
+            <div className="alert alert-danger d-flex align-items-center">
+                <span>{error}</span>
+                <button className="btn btn-sm btn-outline-danger ms-auto" onClick={cargarProveedores}>
+                    Reintentar
+                </button>
+            </div>
+        </div>
+    );
 
     return (
         <div className="container mt-5">
             <h2 className="mb-4 text-dark fw-bold">Gestión de Proveedores</h2>
+
+            {errorAccion && (
+                <div className="alert alert-danger alert-dismissible py-2">
+                    {errorAccion}
+                    <button type="button" className="btn-close" onClick={() => setErrorAccion(null)} />
+                </div>
+            )}
 
             {esAdmin() && <ProveedorForm
                 key={proveedorEditando ? proveedorEditando.id : 'nuevo'}
@@ -71,7 +89,10 @@ export default function Proveedores() {
                                         <th>Teléfono</th>
                                         <th>Estado</th>
                                         <th>Fecha de Alta</th>
-                                        <th className="text-center">Acciones</th>
+                                        {esAdmin() && (
+                                            <>
+                                                <th className="text-center">Acciones</th>
+                                            </>)}
                                     </tr>
                                 </thead>
                                 <tbody className="align-middle">
@@ -88,22 +109,20 @@ export default function Proveedores() {
                                                 </span>
                                             </td>
                                             <td>
-                                                {new Date(prov.fechaAlta).toLocaleDateString()}
+                                                {new Date(prov.fechaAlta).toLocaleDateString('es-MX')}
                                             </td>
-                                            <td className="text-center">
-
-                                                {esAdmin() && (
-                                                    <>
+                                            {esAdmin() && (
+                                                <>
+                                                    <td className="text-center">
                                                         <button className="btn btn-sm btn-outline-primary me-2" onClick={() => setProveedorEditando(prov)}>
                                                             ✏️ Editar
                                                         </button>
                                                         <button className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(prov.id)}>
                                                             🗑️ Eliminar
                                                         </button>
-
-                                                    </>)
-                                                }
-                                            </td>
+                                                    </td>
+                                                </>)
+                                            }
                                         </tr>
                                     ))}
                                 </tbody>
