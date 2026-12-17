@@ -6,6 +6,8 @@ const ApiDocs = () => {
     const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '');
     const swaggerUrl = `${apiBase}/openapi/v1.json`;
 
+
+
     return (
         <div className="container mt-5">
             <h2 className="mb-4 text-dark fw-bold">Documentación de la API</h2>
@@ -14,6 +16,10 @@ const ApiDocs = () => {
                     url={swaggerUrl}
                     requestInterceptor={(request) => {
                         request.url = request.url.replace('http://localhost/', '/');
+                        const token = localStorage.getItem('accessToken');
+                        if (token && !request.headers.Authorization) {
+                            request.headers.Authorization = `Bearer ${token}`;
+                        }
                         return request;
                     }}
                 />

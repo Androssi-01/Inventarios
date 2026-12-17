@@ -65,16 +65,13 @@ builder.Services.AddOpenApi(options =>
 
         if (document.Paths != null)
         {
-            foreach (var path in document.Paths.Values)
+            foreach (var (pathKey, path) in document.Paths)
             {
-                // Agregamos la validación de que Operations no sea nulo
-                if (path.Operations != null)
+                if (path.Operations == null || pathKey.Contains("/auth/login")) continue;
+                foreach (var operation in path.Operations.Values)
                 {
-                    foreach (var operation in path.Operations.Values)
-                    {
-                        operation.Security ??= new List<OpenApiSecurityRequirement>();
-                        operation.Security.Add(securityRequirement);
-                    }
+                    operation.Security ??= new List<OpenApiSecurityRequirement>();
+                    operation.Security.Add(securityRequirement);
                 }
             }
         }

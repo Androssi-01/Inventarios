@@ -1,11 +1,13 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import Clientes from './components/Clientes';
 import Productos from './components/Productos';
 import Proveedores from './components/Proveedores';
 import Login from './components/Login';
-import ApiDocs from './components/ApiDocs';
 import { haySesionValida } from './utils/auth';
 import './App.css';
+
+const ApiDocs = lazy(() => import('./components/ApiDocs'));
 
 function App() {
   const handleLogout = () => {
@@ -30,7 +32,6 @@ function App() {
             <Link className="nav-link" to="/productos">Productos</Link>
             <Link className="nav-link" to="/proveedores">Proveedores</Link>
             <Link className="nav-link" to="/api-docs">API Docs</Link>
-
             <button onClick={handleLogout} className="btn btn-sm btn-outline-danger ms-auto">
               Cerrar Sesión
             </button>
@@ -42,7 +43,7 @@ function App() {
         <Route path="/" element={<Clientes />} />
         <Route path="/productos" element={<Productos />} />
         <Route path="/proveedores" element={<Proveedores />} />
-        <Route path="/api-docs" element={<ApiDocs />} />
+        <Route path="/api-docs" element={<Suspense fallback={<p>Cargando…</p>}><ApiDocs /></Suspense>} />
         <Route path="*" element={<Clientes />} />
       </Routes>
     </BrowserRouter>
