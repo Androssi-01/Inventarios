@@ -8,11 +8,9 @@ export default function Clientes() {
     const [clientes, setClientes] = useState(null);
     const [error, setError] = useState(null);
     const [clienteEditando, setClienteEditando] = useState(null);
-
     const [pagina, setPagina] = useState(1);
     const [totalPaginas, setTotalPaginas] = useState(1);
     const [errorAccion, setErrorAccion] = useState(null);
-
 
 
     const cargarClientes = () => {
@@ -35,7 +33,8 @@ export default function Clientes() {
         setErrorAccion(null);
         try {
             await axiosClient.delete(`/clientes/${id}`);
-            if (clientes.items.length === 1 && pagina > 1) setPagina(pagina - 1); // el useEffect recarga
+            if (clienteEditando?.id === id) setClienteEditando(null);
+            if (clientes.items.length === 1 && pagina > 1) setPagina(pagina - 1);
             else cargarClientes();
         } catch (err) {
             setErrorAccion(mensajeError(err, 'No se pudo eliminar el registro.'));

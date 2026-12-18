@@ -68,9 +68,9 @@ public static class ProveedoresEndpoints
 
             };
 
+            consulta = ((IOrderedQueryable<Proveedor>)consulta).ThenBy(pv => pv.Id);
+
             var totalRegistros = await consulta.CountAsync();
-
-
             var items = await consulta
                 .Skip((query.PaginaEfectiva - 1) * query.TamanoEfectivo)
                 .Take(query.TamanoEfectivo)
@@ -83,7 +83,6 @@ public static class ProveedoresEndpoints
                     pv.Activo,
                     pv.FechaAlta))
                 .ToListAsync();
-
             var resultado = PagedResult<ProveedorResponseDto>.Create(
                 items, query.PaginaEfectiva, query.TamanoEfectivo, totalRegistros);
 

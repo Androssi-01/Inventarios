@@ -8,11 +8,8 @@ export default function Productos() {
     const [productos, setProductos] = useState(null);
     const [error, setError] = useState(null);
     const [productoEditando, setProductoEditando] = useState(null);
-
     const [pagina, setPagina] = useState(1);
     const [totalPaginas, setTotalPaginas] = useState(1);
-
-
     const [errorAccion, setErrorAccion] = useState(null);
 
     const cargarProductos = () => {
@@ -35,7 +32,8 @@ export default function Productos() {
         setErrorAccion(null);
         try {
             await axiosClient.delete(`/productos/${id}`);
-            if (productos.items.length === 1 && pagina > 1) setPagina(pagina - 1); // el useEffect recarga
+            if (productoEditando?.id === id) setProductoEditando(null);
+            if (productos.items.length === 1 && pagina > 1) setPagina(pagina - 1);
             else cargarProductos();
         } catch (err) {
             setErrorAccion(mensajeError(err, 'No se pudo eliminar el registro.'));

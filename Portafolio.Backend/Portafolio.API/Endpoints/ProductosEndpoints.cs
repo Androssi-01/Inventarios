@@ -62,6 +62,8 @@ public static class ProductosEndpoints
                 _ => consulta.OrderBy(p => p.Nombre)
             };
 
+            consulta = ((IOrderedQueryable<Producto>)consulta).ThenBy(p => p.Id);
+
             var totalRegistros = await consulta.CountAsync();
             var items = await consulta
                 .Skip((query.PaginaEfectiva - 1) * query.TamanoEfectivo)

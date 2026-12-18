@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'Portafolio.Frontend.React/**'
+      - '.github/workflows/azure-static-web-apps-green-plant-01fb5c310.yml'
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches:
@@ -23,7 +26,7 @@ jobs:
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
         env:
-          VITE_API_URL: https://portafolio-api-auenb2a4e3evcth0.westus2-01.azurewebsites.net/api 
+          VITE_API_URL: https://portafolio-api-auenb2a4e3evcth0.westus2-01.azurewebsites.net/api
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_GREEN_PLANT_01FB5C310 }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)

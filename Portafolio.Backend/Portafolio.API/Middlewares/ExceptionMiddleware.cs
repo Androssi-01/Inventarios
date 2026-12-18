@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Data.SqlClient; // Para atrapar errores de SQL
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Portafolio.API.Middlewares;
 
@@ -40,12 +41,21 @@ public class ExceptionMiddleware
 
         if (exception is DbUpdateException dbEx && dbEx.InnerException is SqlException sqlEx)
         {
-
-            if (sqlEx.Number == 2601 || sqlEx.Number == 2627)
+            if (sqlEx.Number is 2601 or 2627)
             {
-                statusCode = HttpStatusCode.BadRequest;
-                mensaje = "El registro ya existe. Verifica que los datos únicos (como el email o SKU) no estén duplicados.";
+                statusCode = HttpStatusCode.Conflict;
+                mensaje = "El registro ya existe. Verifica que los datos únicos (como el email, SKU o nombre de empresa) no estén duplicados.";
             }
+            else if (sqlEx.Number == 547)
+            {
+                statusCode = HttpStatusCode.Conflict;
+                mensaje = "No se puede eliminar porque tiene datos relacionados. Quita primero sus relaciones en la sección «Relaciones».";
+            }
+        }
+        else if (exception is RetryLimitExceededException)
+        {
+            statusCode = HttpStatusCode.ServiceUnavailable;
+            mensaje = "La base de datos no está disponible en este momento. Si es el nivel gratuito, puede estar reanudándose: intenta de nuevo en unos segundos.";
         }
 
         var response = new

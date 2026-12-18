@@ -46,8 +46,11 @@ public static class ClientesEndpoints
                 ("fechaalta", "desc") => consulta.OrderByDescending(c => c.FechaAlta),
                 ("email", _) => consulta.OrderBy(c => c.Email),
                 ("fechaalta", _) => consulta.OrderBy(c => c.FechaAlta),
-                _ => consulta.OrderBy(c => c.Nombre)
+                _ => consulta.OrderBy(c => c.Nombre),
+
             };
+
+            consulta = ((IOrderedQueryable<Cliente>)consulta).ThenBy(p => p.Id);
 
             var totalRegistros = await consulta.CountAsync();
             var items = await consulta

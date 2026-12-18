@@ -8,7 +8,6 @@ export default function Proveedores() {
     const [proveedores, setProveedores] = useState(null);
     const [error, setError] = useState(null);
     const [proveedorEditando, setProveedorEditando] = useState(null);
-
     const [errorAccion, setErrorAccion] = useState(null);
     const [pagina, setPagina] = useState(1);
     const [totalPaginas, setTotalPaginas] = useState(1);
@@ -32,7 +31,8 @@ export default function Proveedores() {
         setErrorAccion(null);
         try {
             await axiosClient.delete(`/proveedores/${id}`);
-            if (proveedores.items.length === 1 && pagina > 1) setPagina(pagina - 1); // el useEffect recarga
+            if (proveedorEditando?.id === id) setProveedorEditando(null);
+            if (proveedores.items.length === 1 && pagina > 1) setPagina(pagina - 1);
             else cargarProveedores();
         } catch (err) {
             setErrorAccion(mensajeError(err, 'No se pudo eliminar el registro.'));

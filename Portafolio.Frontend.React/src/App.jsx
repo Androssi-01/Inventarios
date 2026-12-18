@@ -6,6 +6,7 @@ import Proveedores from './components/Proveedores';
 import Login from './components/Login';
 import { haySesionValida } from './utils/auth';
 import './App.css';
+import ProductosProveedores from './components/ProductosProveedores';
 
 const ApiDocs = lazy(() => import('./components/ApiDocs'));
 
@@ -31,6 +32,7 @@ function App() {
             <Link className="nav-link" to="/">Clientes</Link>
             <Link className="nav-link" to="/productos">Productos</Link>
             <Link className="nav-link" to="/proveedores">Proveedores</Link>
+            <Link className="nav-link" to="/relaciones">Relaciones</Link>   {/* junto a los otros Link */}
             <Link className="nav-link" to="/api-docs">API Docs</Link>
             <button onClick={handleLogout} className="btn btn-sm btn-outline-danger ms-auto">
               Cerrar Sesión
@@ -43,6 +45,7 @@ function App() {
         <Route path="/" element={<Clientes />} />
         <Route path="/productos" element={<Productos />} />
         <Route path="/proveedores" element={<Proveedores />} />
+        <Route path="/relaciones" element={<ProductosProveedores />} />  {/* junto a las otras Route */}
         <Route path="/api-docs" element={<Suspense fallback={<p>Cargando…</p>}><ApiDocs /></Suspense>} />
         <Route path="*" element={<Clientes />} />
       </Routes>
