@@ -13,7 +13,8 @@ public class ApiFactory : WebApplicationFactory<Program>
         ["Admin:Email"] = "admin@test.com",
         ["Admin:Password"] = "Admin-Test-123!",
         ["ConnectionStrings:DefaultConnection"] =
-            "Server=localhost,1;Database=NoExiste;User Id=x;Password=x;TrustServerCertificate=True;Connect Timeout=1"
+            "Server=localhost,1;Database=NoExiste;User Id=x;Password=x;TrustServerCertificate=True;Connect Timeout=1",
+        ["RateLimit:Login:Permit"] = "1000",
     };
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

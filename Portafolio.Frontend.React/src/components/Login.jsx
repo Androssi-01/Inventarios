@@ -24,9 +24,13 @@ export default function Login() {
             // Recargamos la página para que App.jsx detecte que ya hay sesión
             window.location.reload();
         } catch (err) {
-            setError(err.response?.status === 401
-                ? 'Credenciales incorrectas. Intenta de nuevo.'
-                : 'No se pudo conectar con el servidor. Si es la primera petición del día, puede tardar unos segundos en despertar. Intenta de nuevo.');
+            const estado = err.response?.status;
+            setError(
+                estado === 401
+                    ? 'Credenciales incorrectas. Intenta de nuevo.'
+                    : estado === 429
+                        ? (err.response.data?.detail ?? 'Demasiados intentos. Espera un momento e intenta de nuevo.')
+                        : 'No se pudo conectar con el servidor. Si es la primera petición del día, puede tardar unos segundos en despertar. Intenta de nuevo.');
             setCargando(false);
         }
     };

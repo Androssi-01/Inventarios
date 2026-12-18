@@ -31,6 +31,6 @@ public static class AuthEndpoints
             }
 
             return Results.Unauthorized();
-        }).AllowAnonymous();
+        }).AllowAnonymous().RequireRateLimiting("login");
     }
 }

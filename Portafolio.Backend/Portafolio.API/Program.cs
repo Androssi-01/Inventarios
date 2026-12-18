@@ -10,6 +10,8 @@ using Portafolio.API.Endpoints;
 using Portafolio.API.Middlewares;
 using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 
 
@@ -150,6 +152,49 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("SoloAdmin", policy => policy.RequireRole("Admin"));
 });
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    // Un contador por IP. Los valores se leen de configuración en cada partición nueva.
+    options.AddPolicy("login", httpContext =>
+    {
+        var config = httpContext.RequestServices.GetRequiredService<IConfiguration>();
+        var permitidos = config.GetValue("RateLimit:Login:Permit", 5);
+        var ventanaSeg = config.GetValue("RateLimit:Login:WindowSeconds", 60);
+        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "desconocida";
+
+        return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = permitidos,
+            Window = TimeSpan.FromSeconds(ventanaSeg),
+            QueueLimit = 0
+        });
+    });
+
+    options.OnRejected = async (context, ct) =>
+    {
+        var http = context.HttpContext;
+        var config = http.RequestServices.GetRequiredService<IConfiguration>();
+        var espera = config.GetValue("RateLimit:Login:WindowSeconds", 60);
+
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            espera = (int)Math.Ceiling(retryAfter.TotalSeconds);
+
+        http.RequestServices.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("Portafolio.Auth")
+            .LogWarning("Límite de intentos de login excedido desde {Ip}", http.Connection.RemoteIpAddress);
+
+        http.Response.Headers.RetryAfter = espera.ToString();
+        await http.Response.WriteAsJsonAsync(new
+        {
+            status = 429,
+            title = "Demasiadas solicitudes",
+            detail = $"Demasiados intentos de inicio de sesión. Intenta de nuevo en {espera} segundos."
+        }, ct);
+    };
+});
+
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<PortafolioDbContext>("base-de-datos");
 
@@ -159,6 +204,7 @@ var app = builder.Build();
 
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors("AllowFrontend");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
