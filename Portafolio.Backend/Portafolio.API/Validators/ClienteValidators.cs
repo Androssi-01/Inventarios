@@ -12,8 +12,8 @@ public class ClienteCreateValidator : AbstractValidator<ClienteCreateDto>
                 .WithMessage("El nombre es obligatorio")
             .MinimumLength(2)
                 .WithMessage("El nombre debe tener al menos dos caracteres")
-            .MaximumLength(150)
-                .WithMessage("El nombre no puede exceder 150 caracteres");
+            .MaximumLength(255)
+                .WithMessage("El nombre no puede exceder 255 caracteres");
 
         RuleFor(x => x.Email)
             .NotEmpty()
@@ -44,8 +44,8 @@ public class ClienteUpdateValidator : AbstractValidator<ClienteUpdateDto>
                 .WithMessage("El nombre es obligatorio")
             .MinimumLength(2)
                 .WithMessage("El nombre debe de tener al menos 2 caracteres")
-            .MaximumLength(150)
-                .WithMessage("El nombre no puede exceder 150 caracteres");
+            .MaximumLength(255)
+                .WithMessage("El nombre no puede exceder 255 caracteres");
 
         RuleFor(x => x.Telefono)
             .MaximumLength(30)
